@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: query-service
+
+  datasource:
+    username: itpusr
+    password: 168
+    url: jdbc:postgresql://localhost:16667/db_customer
+
+  #  config data jpa
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        show_sql: false
+
+axon:
+  serializer:
+    events: jackson3
+    general: java
+    messages: jackson3
+  kafka:
+    bootstrap-servers: localhost:29092,localhost:29094,localhost:29096
+    default-topic: ${app.kafka.customer-topic}
+    consumer:
+      auto-offset-reset: earliest
+      event-processor-mode: tracking
+      properties:
+        group.id: service-query-customer-projection
+  eventhandling:
+    processors:
+      customer-kafka-projection-v2:
+        source: streamableKafkaMessageSource
+  axonserver:
+    enabled: false
+server:
+  port: 1112
+
+app:
+  kafka:
+    customer-topic: customer.events.v1

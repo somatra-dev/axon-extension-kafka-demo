@@ -1,0 +1,42 @@
+services:
+  customer-write:
+    image: postgres:17.7
+    container_name: customer-write
+    ports:
+      - "16666:5432"
+    environment:
+      POSTGRES_USER: itpusr
+      POSTGRES_PASSWORD: 168
+    networks:
+      - e-banking
+
+    volumes:
+      - customer-write_data:/var/lib/postgresql/data
+      - ./init_scripts/script.sql:/docker-entrypoint-initdb.d/pg_itp_micro_int.sql
+
+
+  customer-read:
+    image: postgres:17.7
+    container_name: customer-read
+    restart: unless-stopped
+    ports:
+      - "16667:5432"
+    environment:
+      POSTGRES_USER: itpusr
+      POSTGRES_PASSWORD: 168
+
+    networks:
+      - e-banking
+
+    volumes:
+      - customer-read_data:/var/lib/postgresql/data
+      - ./init_scripts/script.sql:/docker-entrypoint-initdb.d/pg_itp_iam_int.sql
+
+
+volumes:
+  customer-write_data:
+  customer-read_data:
+
+networks:
+  e-banking:
+    external: true

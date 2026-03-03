@@ -1,0 +1,59 @@
+@customerServiceHost = http://localhost:1111
+@queryServiceHost = http://localhost:1112
+@customerSegmentId = f4dbc672-6b4a-4b17-bbb0-a0e4f894d55f
+
+### 1) Create customer (Axon command -> CustomerCreatedEvent -> Kafka)
+POST {{customerServiceHost}}/api/customers
+Content-Type: application/json
+
+{
+  "name": {
+    "familyName": "fdsaff",
+    "givenName": "Dara"
+  },
+  "gender": "MALE",
+  "email": {
+    "primaryEmail": "dara.sok@example.com",
+    "secondaryEmail": "dara.sok+backup@example.com"
+  },
+  "dob": "1996-09-12",
+  "kyc": {
+    "kycId": null,
+    "type": "NID",
+    "number": "NID-123456"
+  },
+  "phoneNumber": "+85512345678",
+  "contact": {
+    "contactId": null,
+    "type": "MOBILE",
+    "number": "+85512345678"
+  },
+  "address": {
+    "addressId": null,
+    "line": "No. 8, Street 2004",
+    "city": "Phnom Penh",
+    "country": "Cambodia",
+    "zipCode": "12000"
+  },
+  "customerSegmentId": {
+    "value": "{{customerSegmentId}}"
+  }
+}
+
+> {%
+client.global.set("customerId", response.body.customerId);
+%}
+
+### 2) Change phone number (Axon command -> CustomerPhoneNumberChangedEvent -> Kafka)
+PUT {{customerServiceHost}}/api/customers/{{customerId}}/phone-number
+Content-Type: application/json
+
+{
+  "phoneNumber": "+85598765432"
+}
+
+### 3) Query read model from service-query DB
+GET {{queryServiceHost}}/api/customers?pageNumber=0&pageSize=10
+
+### 4) Query event history by customer id
+GET {{queryServiceHost}}/api/customers/{{customerId}}/history
